@@ -51,9 +51,12 @@ install_bun() {
 
 point_at() { ln -sfn "$1" "$ROOT/current"; }
 
+status() { curl -s -o /dev/null --max-time 5 -w '%{http_code}' "http://127.0.0.1:3005$1" || true; }
+
+# Up means sign-in runs (/me refuses a visitor) and the database answers (/contact-queries/rate-limit).
 healthy() {
   for _ in $(seq 40); do
-    curl -fsS -o /dev/null --max-time 2 http://127.0.0.1:3005/ 2>/dev/null && return 0
+    [[ $(status /me) == 401 && $(status /contact-queries/rate-limit) == 200 ]] && return 0
     sleep 0.5
   done
   return 1
@@ -77,7 +80,7 @@ if [[ $mode == deploy ]]; then
   systemd-run --quiet --wait --pipe --collect -p DynamicUser=yes -p MemoryMax=384M \
     -p EnvironmentFile="$ENV_FILE" -p WorkingDirectory="$release" \
     -E BUN_RUNTIME_TRANSPILER_CACHE_PATH=0 \
-    "$release/bun" migrate.js migrations
+    "$release/bun" --no-install migrate.js migrations
 else
   [[ -d $release ]] || die "no release $sha here"
 fi

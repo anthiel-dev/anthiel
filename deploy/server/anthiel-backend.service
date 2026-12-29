@@ -11,7 +11,8 @@ DynamicUser=yes
 WorkingDirectory=/srv/anthiel/current
 EnvironmentFile=/etc/anthiel/backend.env
 Environment=NODE_ENV=production HOST=127.0.0.1 PORT=3005 BUN_RUNTIME_TRANSPILER_CACHE_PATH=0
-ExecStart=/srv/anthiel/current/bun server.js
+# --no-install: without node_modules, Bun would try to download an optional import and crash on the read-only disk.
+ExecStart=/srv/anthiel/current/bun --no-install server.js
 Restart=on-failure
 RestartSec=2
 TimeoutStopSec=15
