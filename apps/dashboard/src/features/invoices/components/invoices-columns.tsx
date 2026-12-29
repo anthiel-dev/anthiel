@@ -38,6 +38,7 @@ type InvoiceColumnActions = {
   onDetail: (invoice: InvoiceRecord) => void;
   onShowInvoice: (invoice: InvoiceRecord) => void;
   onEdit: (invoice: InvoiceRecord) => void;
+  onDuplicate: (invoice: InvoiceRecord) => void;
   onDelete: (invoice: InvoiceRecord) => void;
   onStatusChange: (invoice: InvoiceRecord, status: InvoiceStatus) => void;
   onShare: (invoice: InvoiceRecord) => void;
@@ -56,6 +57,7 @@ export function createInvoiceColumns({
   onDetail,
   onShowInvoice,
   onEdit,
+  onDuplicate,
   onDelete,
   onStatusChange,
   onShare,
@@ -203,6 +205,11 @@ export function createInvoiceColumns({
                 ) : null}
                 {canEdit ? (
                   <DropdownMenuItem onClick={() => onEdit(invoice)}>Edit</DropdownMenuItem>
+                ) : null}
+                {isAdmin ? (
+                  <DropdownMenuItem onClick={() => onDuplicate(invoice)}>
+                    Duplicate
+                  </DropdownMenuItem>
                 ) : null}
                 {canSend || canMarkPaid || canCancel ? <DropdownMenuSeparator /> : null}
                 {canSend ? (

@@ -46,6 +46,7 @@ type InvoiceFormDrawerProps = {
   mode: "create" | "edit";
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The invoice to edit, or in create mode the one to copy from. */
   invoice?: InvoiceRecord | null;
   projects: ListProjects200DataItem[];
   paymentMethods: ListPaymentMethods200DataItem[];
@@ -75,7 +76,12 @@ export function InvoiceFormDrawer({
   onSubmit,
 }: InvoiceFormDrawerProps) {
   const formId = `${mode}-invoice-form`;
-  const title = mode === "create" ? "Create invoice" : "Edit invoice";
+  const isDuplicate = mode === "create" && Boolean(invoice);
+  const title = isDuplicate
+    ? `Duplicate ${invoice?.number}`
+    : mode === "create"
+      ? "Create invoice"
+      : "Edit invoice";
 
   const {
     register,
@@ -106,11 +112,12 @@ export function InvoiceFormDrawer({
 
   useEffect(() => {
     if (!open) return;
-    if (mode === "edit" && invoice) {
+    if (invoice) {
       reset({
         projectId: invoice.projectId,
         paymentMethodId: invoice.paymentMethodId,
-        dueDate: isoToDateInput(invoice.dueDate),
+        // A copy gets its own due date: the original's has often passed.
+        dueDate: mode === "edit" ? isoToDateInput(invoice.dueDate) : "",
         notes: invoice.notes ?? "",
         lineItems: invoice.lineItems.map((line) => ({
           serviceType: line.serviceType,
@@ -136,9 +143,11 @@ export function InvoiceFormDrawer({
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
           <SheetDescription>
-            {mode === "create"
-              ? "Create a draft invoice for a project with one or more line items."
-              : "Update draft invoice details and line items."}
+            {isDuplicate
+              ? "Creates a new draft with its own number. Set a due date and check the details."
+              : mode === "create"
+                ? "Create a draft invoice for a project with one or more line items."
+                : "Update draft invoice details and line items."}
           </SheetDescription>
         </SheetHeader>
         <SheetPanel>

@@ -82,6 +82,7 @@ export function InvoicesPage() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [sendEmailOpen, setSendEmailOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<InvoiceRecord | null>(null);
+  const [invoiceToDuplicate, setInvoiceToDuplicate] = useState<InvoiceRecord | null>(null);
   const [invoiceToDelete, setInvoiceToDelete] = useState<InvoiceRecord | null>(null);
   const [invoiceToEmail, setInvoiceToEmail] = useState<InvoiceRecord | null>(null);
   const [previewInvoice, setPreviewInvoice] = useState<InvoiceRecord | null>(null);
@@ -183,6 +184,12 @@ export function InvoicesPage() {
     setEditOpen(true);
   }
 
+  function openCreate(duplicateOf: InvoiceRecord | null) {
+    createMutation.reset();
+    setInvoiceToDuplicate(duplicateOf);
+    setCreateOpen(true);
+  }
+
   function openDelete(invoice: InvoiceRecord) {
     setInvoiceToDelete(invoice);
     setDeleteOpen(true);
@@ -212,6 +219,7 @@ export function InvoicesPage() {
         onDetail: openDetail,
         onShowInvoice: openShowInvoice,
         onEdit: openEdit,
+        onDuplicate: openCreate,
         onDelete: openDelete,
         onStatusChange: changeStatus,
         onShare: openShare,
@@ -262,7 +270,7 @@ export function InvoicesPage() {
               placeholder="Search invoices…"
             />
             {canManage ? (
-              <Button onClick={() => setCreateOpen(true)}>
+              <Button onClick={() => openCreate(null)}>
                 <PlusIcon />
                 Create invoice
               </Button>
@@ -275,6 +283,7 @@ export function InvoicesPage() {
         mode="create"
         open={createOpen}
         onOpenChange={setCreateOpen}
+        invoice={invoiceToDuplicate}
         projects={projects}
         paymentMethods={paymentMethods}
         pending={createMutation.isPending}
