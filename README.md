@@ -27,114 +27,38 @@ Useful scripts: `bun run lint`, `bun run format`, `bun run typecheck`.
 
 ---
 
-## Deployment (VPS)
+## Deployment
 
-Stack: **PM2** (processes) + **Caddy** (local reverse proxy) + **Cloudflare** (public TLS / proxy).
+| App       | Runs on                                       | Address                | Deploy                  |
+| --------- | --------------------------------------------- | ---------------------- | ----------------------- |
+| Backend   | Hibi's VPS, under systemd (`anthiel-backend`) | `dash-be.an-thiel.com` | `./deploy/backend.sh`   |
+| Dashboard | Cloudflare Workers, static (`apps/dashboard`) | `dash.an-thiel.com`    | `./deploy/dashboard.sh` |
+| Landing   | Cloudflare Workers, static (`apps/landing`)   | `an-thiel.com`         | See its `README.md`     |
+| Blog      | Cloudflare Workers, static (`apps/blog`)      | —                      | `./deploy/blog.sh`      |
 
-| Item             | Value                                          |
-| ---------------- | ---------------------------------------------- |
-| Repo on server   | `/home/batamtoday/apps/anthiel`                |
-| Backend (PM2)    | `anthiel-backend` → `127.0.0.1:3002`           |
-| Dashboard (PM2)  | `anthiel-dashboard` → `127.0.0.1:3001`         |
-| On-box hostnames | `api.anthiel.local`, `dashboard.anthiel.local` |
+The database is Neon's. Both scripts run from your machine: the backend needs `ssh hibi-sumopod`, the dashboard `bunx wrangler login`.
 
-### 1. Prerequisites
+### Backend
 
-- Bun, PM2 (`npm i -g pm2`), Caddy
-- Repo cloned at `/home/batamtoday/apps/anthiel`
-- Cloudflare DNS (orange cloud) pointing at the VPS for public hostnames
-
-### 2. Secrets (not in git)
-
-Keep a real `.env` next to each app (gitignored). Bun loads them automatically:
-
-```text
-/home/batamtoday/apps/anthiel/apps/backend/.env
-/home/batamtoday/apps/anthiel/apps/dashboard/.env
-```
+`./deploy/backend.sh` builds the current commit into one file, sends it over, runs the migrations and restarts the service. If the new release doesn't answer, the server goes back to the one before. It refuses uncommitted changes in `apps/backend`.
 
 ```sh
-cd /home/batamtoday/apps/anthiel
-cp apps/backend/.env.example apps/backend/.env
-cp apps/dashboard/.env.example apps/dashboard/.env
-chmod 600 apps/backend/.env apps/dashboard/.env
-# edit production values in place
+./deploy/backend.sh
+./deploy/backend.sh rollback <full sha>              # one of the five newest releases; no migration
+ssh hibi-sumopod sudo journalctl -u anthiel-backend -f
 ```
 
-`git pull` will not overwrite these as long as they stay untracked.
+The box is shared with Hibi. Anthiel keeps to `/srv/anthiel`, `/etc/anthiel` and its own unit, listens on `127.0.0.1:3005` only, and is capped at 384 MB.
 
-**On-box** (Caddy + `/etc/hosts`):
+Setting the box up, once:
 
-```env
-# backend.env
-BETTER_AUTH_URL=http://api.anthiel.local
-PORT=3002
+1. Copy `deploy/server/` over and run `sudo bash setup.sh`. It makes the folders, the unit and `/etc/anthiel/backend.env`, with a new `BETTER_AUTH_SECRET`.
+2. Fill `DATABASE_URL` and `RESEND_API_KEY` in that file, on the box. Keep a copy of the whole file in a password manager: it's in no backup.
+3. Run `./deploy/backend.sh`.
+4. In Cloudflare, route `dash-be.an-thiel.com` on the `hibi-sumopod` Tunnel to `http://127.0.0.1:3005`. A hostname can be on one Tunnel only, so take it off the old one first.
 
-# dashboard.env
-VITE_BETTER_AUTH_URL=http://api.anthiel.local
-```
+Never run `db:seed` against production: it makes an admin with a known password.
 
-CORS origins live in `apps/backend/src/constants.ts` (`CORS_ORIGINS`).
+### Dashboard
 
-**Production (browsers via Cloudflare)** — set public HTTPS auth URL and add the dashboard origin to `CORS_ORIGINS`:
-
-```env
-# backend.env
-BETTER_AUTH_URL=https://api.yourdomain.com
-
-# dashboard.env  (baked at build time — set before ./deploy/dashboard.sh)
-VITE_BETTER_AUTH_URL=https://api.yourdomain.com
-```
-
-### 3. Hosts + Caddy
-
-```sh
-# /etc/hosts on the VPS
-127.0.0.1 api.anthiel.local dashboard.anthiel.local
-```
-
-```sh
-sudo cp /home/batamtoday/apps/anthiel/deploy/Caddyfile /etc/caddy/Caddyfile
-# Uncomment/edit public hostname blocks for Cloudflare domains
-sudo systemctl reload caddy
-```
-
-Cloudflare terminates TLS and proxies to the VPS (`:80`). Caddy only reverse-proxies to Bun.
-
-### 4. PM2 (once)
-
-```sh
-cd /home/batamtoday/apps/anthiel
-pm2 start deploy/ecosystem.config.cjs
-pm2 save
-pm2 startup   # enable start on reboot; run the command it prints
-```
-
-### 5. Deploy
-
-From the repo root on the server (`APP_ROOT` defaults to this clone):
-
-```sh
-cd /home/batamtoday/apps/anthiel
-./deploy/backend.sh      # pull → install → migrate → pm2 reload anthiel-backend
-./deploy/dashboard.sh    # pull → install → build → pm2 reload anthiel-dashboard
-```
-
-Or from a machine that has the same scripts wired:
-
-```sh
-bun run deploy:backend
-bun run deploy:dashboard
-```
-
-Optional flags: `SKIP_PULL=1`, `SKIP_RESTART=1`, `SKIP_MIGRATE=1` (backend only), `BRANCH=main`.
-
-### Deploy files
-
-| Path                          | Role             |
-| ----------------------------- | ---------------- |
-| `deploy/backend.sh`           | Backend deploy   |
-| `deploy/dashboard.sh`         | Dashboard deploy |
-| `deploy/common.sh`            | Shared helpers   |
-| `deploy/ecosystem.config.cjs` | PM2 apps         |
-| `deploy/Caddyfile`            | Reverse proxy    |
+Every page renders in the browser, so the build is a static shell with no server. The API's address is baked in at build time; `./deploy/dashboard.sh` sets it to `https://dash-be.an-thiel.com`. `dash.an-thiel.com` must have no other DNS record when it's first deployed. Allowed origins are in `apps/backend/src/constants.ts` (`CORS_ORIGINS`).

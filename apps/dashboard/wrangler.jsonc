@@ -1,0 +1,9 @@
+{
+  "name": "anthiel-dashboard",
+  "compatibility_date": "2026-07-25",
+  "routes": [{ "pattern": "dash.an-thiel.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+  },
+}

@@ -13,11 +13,10 @@
     "api:fetch-spec": "bun run --cwd ../backend openapi:generate",
     "api:generate": "bun run api:fetch-spec && bunx orval --config orval.config.ts",
     "build": "vite build",
+    "deploy": "wrangler deploy",
     "dev": "vite dev --port 3001",
     "generate-routes": "tsr generate",
     "preview": "vite preview",
-    "start": "bun run build && bun .output/server/index.mjs",
-    "start:serve": "bun .output/server/index.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
@@ -41,7 +40,6 @@
     "clsx": "^2.1.1",
     "fuse.js": "^7.4.2",
     "lucide-react": "^0.545.0",
-    "nitro": "^3.0.260610-beta",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -61,6 +59,7 @@
     "orval": "^8.20.0",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
-    "vitest": "^4.1.5"
+    "vitest": "^4.1.5",
+    "wrangler": "^4.28.0"
   }
 }

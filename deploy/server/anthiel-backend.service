@@ -1,0 +1,39 @@
+# The Anthiel API, reached only through the Cloudflare Tunnel (dash-be.an-thiel.com).
+# It shares the box with Hibi, so it has its own user and limits.
+[Unit]
+Description=Anthiel backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+WorkingDirectory=/srv/anthiel/current
+EnvironmentFile=/etc/anthiel/backend.env
+Environment=NODE_ENV=production HOST=127.0.0.1 PORT=3005 BUN_RUNTIME_TRANSPILER_CACHE_PATH=0
+ExecStart=/srv/anthiel/current/bun server.js
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+
+MemoryMax=384M
+CPUQuota=50%
+TasksMax=128
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,20 +1,18 @@
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
-import { nitro } from "nitro/vite";
 import { defineConfig, type PluginOption } from "vite";
 
 const config = defineConfig(async ({ command }) => {
   const plugins: PluginOption[] = [
     tailwindcss(),
     tanstackStart({
-      // Prerender conflicts with Nitro bun builds during `vite build` on Node.
-      // Routes still SSR on request in production.
-      prerender: {
-        enabled: false,
+      // Every page renders in the browser, so the build is one static shell a Worker serves for all paths.
+      spa: {
+        enabled: true,
+        prerender: { outputPath: "/index.html" },
       },
     }),
-    nitro({ preset: "bun" }),
     viteReact(),
   ];
 

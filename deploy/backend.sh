@@ -1,58 +1,45 @@
 #!/usr/bin/env bash
-# Deploy Anthiel backend on a VPS (PM2).
+# Builds the backend here and puts it live on the VPS (systemd, behind a Cloudflare Tunnel).
 #
-# Prerequisites:
-#   - Repo cloned on the server (APP_ROOT)
-#   - Bun + PM2 installed (npm i -g pm2)
-#   - apps/backend/.env present (use http://api.anthiel.local — see Caddyfile)
-#   - Caddy routing api.anthiel.local → 127.0.0.1:3002
-#   - Cloudflare proxies public API hostname → this VPS
+#   ./deploy/backend.sh                  # the current commit
+#   ./deploy/backend.sh rollback <sha>   # back to a release the server still has
 #
-# Usage:
-#   ./deploy/backend.sh
-#
-# Optional env:
-#   APP_ROOT=/home/batamtoday/apps/anthiel   # default: repo root of this script
-#   BRANCH=main
-#   REMOTE=origin
-#   BACKEND_APP=anthiel-backend
-#   SKIP_MIGRATE=1
-#   SKIP_RESTART=1
-#   SKIP_PULL=1
-
+# The box is prepared once with deploy/server/setup.sh (see README.md).
+# Optional env: SERVER=hibi-sumopod   # an SSH host with sudo
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=./common.sh
 source "${SCRIPT_DIR}/common.sh"
+SERVER="${SERVER:-hibi-sumopod}"
+cd "$APP_ROOT"
 
-BACKEND_APP="${BACKEND_APP:-anthiel-backend}"
-BACKEND_DIR="${APP_ROOT}/apps/backend"
-
-log "=== Anthiel backend deploy ==="
-log "APP_ROOT=${APP_ROOT}"
-log "BRANCH=${BRANCH}"
-
-[[ -d "$BACKEND_DIR" ]] || die "Backend directory not found: ${BACKEND_DIR}"
-require_file "${BACKEND_DIR}/.env"
-
-if [[ "${SKIP_PULL:-0}" != "1" ]]; then
-  git_pull
-else
-  log "SKIP_PULL=1 — skipping git pull"
+if [[ "${1:-}" == rollback ]]; then
+  [[ "${2:-}" =~ ^[0-9a-f]{40}$ ]] || die "give the full commit sha to go back to"
+  # shellcheck disable=SC2029
+  ssh "$SERVER" "sudo /srv/anthiel/bin/deploy rollback $2"
+  exit
 fi
+
+[[ -z "$(git status --porcelain -- apps/backend package.json bun.lock)" ]] \
+  || die "apps/backend has uncommitted changes; a release is always a commit"
+sha=$(git rev-parse HEAD)
 
 bun_install
+log "Building ${sha}"
+(cd apps/backend && bun run typecheck && bun run build)
 
-cd "$BACKEND_DIR"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/release"
+cp apps/backend/dist/server.js apps/backend/dist/migrate.js "$work/release/"
+cp -R apps/backend/src/database/migrations "$work/release/migrations"
+bun -p 'require("./package.json").devEngines.packageManager.version' >"$work/release/.bun-version"
+COPYFILE_DISABLE=1 tar --no-xattrs -czf "$work/release.tar.gz" -C "$work/release" .
 
-if [[ "${SKIP_MIGRATE:-0}" != "1" ]]; then
-  log "Running database migrations"
-  bun run db:migrate
-else
-  log "SKIP_MIGRATE=1 — skipping migrations"
-fi
-
-pm2_reload_app "$BACKEND_APP"
-
+log "Sending it to ${SERVER}"
+remote="/tmp/anthiel-${sha}.tar.gz"
+scp -q "$work/release.tar.gz" "${SERVER}:${remote}"
+# shellcheck disable=SC2029
+ssh "$SERVER" "sudo /srv/anthiel/bin/deploy ${sha} ${remote}"
 log "Backend deploy finished"

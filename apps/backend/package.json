@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "auth:generate": "DATABASE_URL=${DATABASE_URL:-postgresql://user:pass@localhost/db} BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-dev-secret-at-least-32-characters-long!!} bunx --bun @better-auth/cli generate --config ./src/core/auth.ts --output ./src/database/schema/auth.schema.ts --yes",
+    "build": "bun build src/index.ts --target=bun --outfile dist/server.js && bun build src/scripts/migrate.ts --target=bun --outfile dist/migrate.js",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "bun run src/database/seed.ts",
