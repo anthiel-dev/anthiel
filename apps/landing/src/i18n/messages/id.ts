@@ -4,7 +4,18 @@ export const id: Messages = {
   meta: {
     title: "Anthiel",
     description:
-      "Kumpulan software engineer berbasis di Batam & Jakarta. Membantu founders membangun bisnis dari 0 → 1 — development software untuk startup di Batam dan Indonesia.",
+      "Kami membuat software untuk kehidupan sehari-hari dan bisnis yang membentuknya. Berbasis di Batam dan Jakarta, Indonesia.",
+  },
+  letter: {
+    hello: "Halo, kami",
+    about:
+      "Kami membuat software untuk kehidupan sehari-hari dan bisnis yang membentuknya. Kami peduli pada detail kecil yang membuat pengalaman digital terasa lebih baik.",
+    invite: "Kalau ada sesuatu yang ingin kamu wujudkan, sapa kami.",
+    timeBefore: "Sekarang pukul ",
+    timeAfter: " di Batam dan Jakarta.",
+    sayHello: "Sapa kami",
+    mailSubject: "Halo",
+    mailGreeting: "Halo Anthiel,",
   },
   intro: {
     p1Prefix: "Kumpulan software engineer berbasis di Batam",
@@ -124,6 +135,9 @@ export const id: Messages = {
     internalMessage: "Homepage email drop — please get in touch.",
   },
   a11y: {
+    changeFlowers: "Ganti bunganya",
+    street:
+      "Deretan toko kecil di Indonesia dengan kios buah, skuter, orang berjalan, dan kucing yang tidur",
     teamIllustration: "Ilustrasi tim Anthiel",
   },
 };

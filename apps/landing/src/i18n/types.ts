@@ -24,6 +24,16 @@ export type Messages = {
     title: string;
     description: string;
   };
+  letter: {
+    hello: string;
+    about: string;
+    invite: string;
+    timeBefore: string;
+    timeAfter: string;
+    sayHello: string;
+    mailSubject: string;
+    mailGreeting: string;
+  };
   intro: {
     p1Prefix: string;
     p1Suffix: string;
@@ -63,6 +73,8 @@ export type Messages = {
     internalMessage: string;
   };
   a11y: {
+    changeFlowers: string;
+    street: string;
     teamIllustration: string;
   };
 };

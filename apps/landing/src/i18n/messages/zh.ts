@@ -3,8 +3,17 @@ import type { Messages } from "../types";
 export const zh: Messages = {
   meta: {
     title: "Anthiel",
-    description:
-      "位于巴淡（Batam）与雅加达的软件工程师团队。我们帮助创始人把产品从 0 做到 1，服务印尼与巴淡地区的软件开发需求。",
+    description: "我们为日常生活，以及塑造日常生活的企业打造软件。位于印度尼西亚巴淡与雅加达。",
+  },
+  letter: {
+    hello: "你好，我们是",
+    about: "我们为日常生活，以及塑造日常生活的企业打造软件。我们在意那些让数字体验更美好的小细节。",
+    invite: "如果你有想要实现的想法，来打个招呼吧。",
+    timeBefore: "巴淡和雅加达现在是 ",
+    timeAfter: "。",
+    sayHello: "打个招呼",
+    mailSubject: "你好",
+    mailGreeting: "Anthiel，你好：",
   },
   intro: {
     p1Prefix: "一支立足巴淡（Batam）",
@@ -121,6 +130,8 @@ export const zh: Messages = {
     internalMessage: "Homepage email drop — please get in touch.",
   },
   a11y: {
+    changeFlowers: "换一束花",
+    street: "一条印尼小店街，有水果摊、小摩托、行人和一只睡着的猫",
     teamIllustration: "Anthiel 团队插图",
   },
 };

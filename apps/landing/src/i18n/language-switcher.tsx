@@ -7,7 +7,7 @@ import { DEFAULT_LOCALE, LOCALES, LOCALE_LABELS, type Locale } from "./locales";
 
 export function LanguageSwitcher({ locale }: { locale: Locale }) {
   return (
-    <nav aria-label="Language" className="flex items-center gap-1.5 pb-1.5 text-xxs tracking-wide">
+    <nav aria-label="Language" className="flex items-center text-xs">
       {LOCALES.map((code) => {
         const active = code === locale;
         return (
@@ -16,8 +16,8 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
             to="/{-$locale}"
             params={{ locale: code === DEFAULT_LOCALE ? undefined : code }}
             className={cn(
-              "px-1 py-0.5 transition-colors duration-150 ease-out active:scale-[0.97]",
-              active ? "text-white" : "text-white/35 hover:text-white/70",
+              "px-2.5 py-3 transition-opacity duration-150 ease-out",
+              active ? "opacity-100" : "opacity-65 hover:opacity-100",
             )}
             aria-current={active ? "true" : undefined}
             onClick={() => {

@@ -33,7 +33,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const lang = LOCALE_BCP47[locale];
 
   return (
-    <html lang={lang} className="dark">
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

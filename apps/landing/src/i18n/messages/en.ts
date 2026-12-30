@@ -4,7 +4,18 @@ export const en: Messages = {
   meta: {
     title: "Anthiel",
     description:
-      "A collective of software engineers based in Batam & Jakarta. We help founders go from 0 → 1.",
+      "We make software for everyday life and the businesses that shape it. Based in Batam and Jakarta, Indonesia.",
+  },
+  letter: {
+    hello: "Hello, we’re",
+    about:
+      "We make software for everyday life and the businesses that shape it. We care about the little details that make digital experiences feel better.",
+    invite: "If there’s something you’d like to bring to life, say hello.",
+    timeBefore: "It’s ",
+    timeAfter: " here in Batam and Jakarta.",
+    sayHello: "Say hello",
+    mailSubject: "Hello",
+    mailGreeting: "Hi Anthiel,",
   },
   intro: {
     p1Prefix: "A collective of software engineers based in Batam",
@@ -124,6 +135,9 @@ export const en: Messages = {
     internalMessage: "Homepage email drop — please get in touch.",
   },
   a11y: {
+    changeFlowers: "Change the flowers",
+    street:
+      "A street of small Indonesian shops with fruit stalls, scooters, people walking and a sleeping cat",
     teamIllustration: "Anthiel team illustration",
   },
 };

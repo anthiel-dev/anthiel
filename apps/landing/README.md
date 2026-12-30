@@ -1,6 +1,6 @@
 # Anthiel landing
 
-Marketing site for Anthiel — home, team, portfolio, and FAQ pages. Built with TanStack Start (Vite + React), statically prerendered at build time.
+Marketing site for Anthiel: one screen of words in English, Indonesian and Chinese, in one of three scenes (seeds, posy, street) picked at random on each refresh. Light only. Built with TanStack Start (Vite + React), statically prerendered at build time.
 
 ## Requirements
 
@@ -98,16 +98,17 @@ cd apps/landing
 bun run build
 ```
 
-Upload the contents of `dist/client/` to your bucket or CDN. Configure the host to serve `index.html` for unknown paths (SPA fallback) — prerendered routes (`/`, `/team`, `/built`, `/faq`) are emitted as folders with `index.html`, so direct links work without extra config on most hosts.
+Upload the contents of `dist/client/` to your bucket or CDN. Configure the host to serve `index.html` for unknown paths (SPA fallback) — prerendered routes (`/`, `/id`, `/zh`) are emitted as folders with `index.html`, so direct links work without extra config on most hosts.
 
 ## Routes
 
-| Path     | Page          |
-| -------- | ------------- |
-| `/`      | Home          |
-| `/team`  | Team          |
-| `/built` | Portfolio     |
-| `/faq`   | More about us |
+| Path  | Page              |
+| ----- | ----------------- |
+| `/`   | Home (English)    |
+| `/id` | Home (Indonesian) |
+| `/zh` | Home (Chinese)    |
+
+`public/_redirects` sends the old `/about`, `/built`, `/faq` and `/team` pages home. The scenes are in `src/features/home/landing/`; `scene.ts` picks one before the first paint.
 
 New file-based routes under `src/routes/` are discovered automatically and prerendered when linked from existing pages.
 

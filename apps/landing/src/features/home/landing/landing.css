@@ -1,0 +1,254 @@
+/* Unset until pickScene has run, so these are also what shows without script. */
+.landing {
+  --ground: #ffffff;
+  --ink: #15231b;
+  --action: #15231b;
+  --action-hover: #2c4335;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  padding: 0 24px;
+  overflow: clip;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "Geist Variable", system-ui, sans-serif;
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-scene="seeds"] .landing {
+  --ground: #fcfdfb;
+}
+
+[data-scene="posy"] .landing {
+  --ink: #1d2a24;
+  --action: #2f5743;
+  --action-hover: #3e7058;
+}
+
+[data-scene="street"] .landing {
+  --ink: #22272b;
+  --action: #22272b;
+  --action-hover: #454d54;
+}
+
+.landing :is(a, button):focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+
+.landing-languages {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 14px;
+}
+
+.landing-group {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+}
+
+.landing-letter {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 25em;
+  font-size: 16px;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.landing-letter > * {
+  margin: 0;
+  animation: landing-rise 700ms var(--ease) both;
+}
+
+.landing-letter > :nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.landing-letter > :nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.landing-letter > :nth-child(4) {
+  animation-delay: 240ms;
+}
+
+.landing-letter > :nth-child(5) {
+  animation-delay: 320ms;
+}
+
+.landing-letter h1 {
+  font-size: 1.375em;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1;
+}
+
+/* The wordmark, sitting on the greeting's own baseline. */
+.landing-name {
+  margin-left: 0.04em;
+  font-family: "Sacramento", cursive;
+  font-size: 2.5em;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.landing-letter time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keeps the clock's place until it's known. */
+.landing-letter time:empty::before {
+  content: "00:00";
+  visibility: hidden;
+}
+
+.landing-letter a {
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  margin-top: 8px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--action);
+  color: #fff;
+  font-weight: 500;
+  transition:
+    background-color 160ms ease-out,
+    transform 160ms var(--ease);
+}
+
+.landing-letter a:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .landing-letter a:hover {
+    background: var(--action-hover);
+  }
+}
+
+@keyframes landing-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+/* Seeds */
+.landing > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Posy: the jar's place is kept from the first paint, so the words never move. */
+.landing-jar {
+  --jar: clamp(110px, 21vh, 190px);
+  display: none;
+  width: calc(var(--jar) * 0.828);
+  height: var(--jar);
+}
+
+[data-scene="posy"] .landing-jar {
+  display: block;
+}
+
+.landing-jar button {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  cursor: pointer;
+  animation: landing-rise 900ms var(--ease) both;
+  transition: transform 160ms var(--ease);
+}
+
+.landing-jar button:active {
+  transform: scale(0.97);
+}
+
+.landing-jar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.landing-jar img[data-shown] {
+  opacity: 1;
+}
+
+/* Street */
+.landing-street {
+  --street: min(26vh, 300px, 50vh - 212px);
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--street);
+  overflow: clip;
+  animation: landing-rise 1000ms var(--ease) 200ms both;
+}
+
+.landing-street > div {
+  --tile: calc(var(--street) * 4.3187);
+  width: calc(100% + var(--tile));
+  height: 100%;
+  background: 0 100% / var(--tile) 100% repeat-x;
+  animation: landing-street 150s linear infinite;
+}
+
+@keyframes landing-street {
+  to {
+    transform: translateX(calc(var(--tile) * -1));
+  }
+}
+
+/* A very small phone. */
+@media (max-height: 600px) {
+  .landing-jar {
+    --jar: 76px;
+  }
+}
+
+/* A phone on its side. */
+@media (max-height: 460px) {
+  .landing-letter {
+    gap: 6px;
+    max-width: 34em;
+    font-size: 14px;
+  }
+
+  .landing-letter a {
+    height: 40px;
+    margin-top: 4px;
+  }
+
+  [data-scene="posy"] .landing-jar {
+    display: none;
+  }
+
+  .landing-street {
+    --street: 46px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-letter > *,
+  .landing-jar button,
+  .landing-street,
+  .landing-street > div {
+    animation: none;
+  }
+}

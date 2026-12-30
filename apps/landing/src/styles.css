@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@anthiel/ui/styles.css";
 @import "@fontsource/sacramento/latin-400.css";
+@import "./features/home/landing/landing.css";
 
 @theme inline {
   --font-brand: "Sacramento", cursive;

@@ -1,10 +1,6 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 
-import { ContactEmailSection } from "#features/home/components/contact-email-section";
-import { FaqSection } from "#features/home/components/faq-section";
-import { IntroSection } from "#features/home/components/intro-section";
-import { PageLayout } from "#features/home/components/page-layout";
-import { WorkSection } from "#features/home/components/work-section";
+import { Landing } from "#features/home/landing/landing";
 import {
   DEFAULT_LOCALE,
   LocaleProvider,
@@ -14,7 +10,6 @@ import {
   parseLocaleParam,
   type Locale,
 } from "#i18n";
-import { faqPageJsonLd } from "#lib/faq-json-ld";
 import { organizationJsonLd, pageMeta, websiteJsonLd } from "#lib/page-meta";
 
 export const Route = createFileRoute("/{-$locale}/")({
@@ -41,11 +36,7 @@ export const Route = createFileRoute("/{-$locale}/")({
       scripts: [
         {
           type: "application/ld+json",
-          children: JSON.stringify([
-            organizationJsonLd(locale),
-            websiteJsonLd(locale),
-            faqPageJsonLd(locale),
-          ]),
+          children: JSON.stringify([organizationJsonLd(locale), websiteJsonLd(locale)]),
         },
       ],
     };
@@ -59,12 +50,7 @@ function HomePage() {
   return (
     <LocaleProvider locale={locale}>
       <LocaleRedirect locale={locale} />
-      <PageLayout showTeamPhoto>
-        <IntroSection />
-        <WorkSection />
-        <FaqSection />
-        <ContactEmailSection />
-      </PageLayout>
+      <Landing />
     </LocaleProvider>
   );
 }
